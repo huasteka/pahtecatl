@@ -22,7 +22,7 @@ impl GatewayConfig {
             .add_source(File::with_name(&format!("config/{}", app_env)).required(false))
             .add_source(Environment::with_prefix("proxies").separator("_"))
             .build()?;
-        
+
         cfg.try_deserialize()
     }
 }

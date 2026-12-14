@@ -21,9 +21,9 @@ pub async fn listen_shutdown(handle: ServerHandle) {
     #[cfg(windows)]
     let terminate = async {
         signal::windows::ctrl_c()
-          .expect("Could not install signal handler")
-          .recv()
-          .await;
+            .expect("Could not install signal handler")
+            .recv()
+            .await;
     };
 
     tokio::select! {

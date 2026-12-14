@@ -1,5 +1,5 @@
-mod gateway_auth;
 mod create_gateway;
+mod gateway_auth;
 mod gateway_finance;
 mod gateway_sales;
 mod gateway_storage;
