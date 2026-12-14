@@ -1,0 +1,43 @@
+# See: https://circleci.com/docs/configuration-reference
+version: 2.1
+
+orbs:
+  codecov: codecov/codecov@6.1.0
+
+jobs:
+  build-and-test:
+    docker:
+      # Keep in step with the Rust version of the Dockerfile
+      - image: cimg/rust:1.80
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - cargo-v1-{{ checksum "Cargo.lock" }}
+      - run:
+          name: Install coverage tooling
+          command: |
+            rustup component add clippy llvm-tools-preview
+            curl --proto '=https' --tlsv1.2 -fsSL https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz \
+              | tar -xzf - -C "$HOME/.cargo/bin"
+      - run:
+          name: Lint
+          command: cargo clippy --locked --all-targets
+      - run:
+          name: Run tests with coverage
+          command: cargo llvm-cov --locked --lcov --output-path lcov.info
+      - save_cache:
+          key: cargo-v1-{{ checksum "Cargo.lock" }}
+          paths:
+            - ~/.cargo/registry
+      # The orb reads the upload token from CODECOV_TOKEN, which is set in the
+      # CircleCI project settings (never in this file).
+      - codecov/upload:
+          files: ./lcov.info
+          disable_search: true
+          fail_on_error: true
+
+workflows:
+  build-and-test-workflow:
+    jobs:
+      - build-and-test

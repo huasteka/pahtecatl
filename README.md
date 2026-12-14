@@ -1,5 +1,8 @@
 # Pahtecatl
 
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/huasteka/pahtecatl/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/huasteka/pahtecatl/tree/main)
+[![codecov](https://codecov.io/gh/huasteka/pahtecatl/branch/main/graph/badge.svg)](https://codecov.io/gh/huasteka/pahtecatl)
+
 Pahtecatl is a simple open source Gateway API to coordinate microservices access, developed with [Rust](https://www.rust-lang.org/).
 
 ## Setup
