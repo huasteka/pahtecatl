@@ -10,7 +10,7 @@ mod redirect_to;
 
 use listen_shutdown::listen_shutdown;
 use reqwest::Client;
-use salvo::cors::{AllowOrigin, Cors};
+use salvo::cors::{AllowOrigin, CallNext, Cors, CorsHandler};
 use salvo::http::Method;
 use salvo::logging::Logger;
 use salvo::prelude::*;
@@ -33,8 +33,10 @@ async fn main() {
             Method::PUT,
             Method::DELETE,
         ])
-        .allow_headers(vec!["authorization", "content-type"])
-        .into_handler();
+        .allow_headers(vec!["authorization", "content-type"]);
+    // `After` writes the CORS headers before the route runs, so a backend's own CORS
+    // headers still win and preflights still reach it. salvo 1.x defaults to `Before`.
+    let cors = CorsHandler::new(cors, CallNext::After);
 
     let mut router = Router::new();
     let gateway_config = GatewayConfig::new().unwrap();
