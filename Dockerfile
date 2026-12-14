@@ -1,5 +1,6 @@
 # Build stage
-FROM rust:1.80 AS builder
+# Stay on bookworm: the binary must run against the glibc of distroless cc-debian12
+FROM rust:1.100-bookworm AS builder
 
 ENV APP_HOME=/home/pahtecatl/app
  

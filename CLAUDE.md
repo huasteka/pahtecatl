@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Pahtecatl is an API gateway written in Rust (edition 2021, Rust ~1.80) on the Salvo web framework. It listens on `0.0.0.0:9705` and forwards requests to backend microservices (auth, finance, sales, storage) defined in TOML config.
+Pahtecatl is an API gateway written in Rust (edition 2021, Rust 1.95+) on the Salvo web framework. It listens on `0.0.0.0:9705` and forwards requests to backend microservices (auth, finance, sales, storage) defined in TOML config.
 
 ## Commands
 
@@ -20,7 +20,7 @@ docker build -t pahtecatl .   # multi-stage build -> distroless image, copies ./
 
 ## Architecture
 
-Request flow: `main.rs` reads `GatewayConfig`, then for each `[proxies.<name>]` entry builds a route `/<name>/<**rest_path>` whose handler is chosen by `create_gateway`. The `<name>` prefix is stripped, so `/finance/foo/bar` goes to `{target_service}:{target_port}/foo/bar`. CORS (any origin; `authorization` and `content-type` headers) and the request logger are applied to all routes. `listen_shutdown` handles graceful shutdown on Ctrl+C or SIGTERM.
+Request flow: `main.rs` reads `GatewayConfig`, then for each `[proxies.<name>]` entry builds a route `/<name>/{**rest_path}` whose handler is chosen by `create_gateway`. The `<name>` prefix is stripped, so `/finance/foo/bar` goes to `{target_service}:{target_port}/foo/bar`. CORS (any origin; `authorization` and `content-type` headers) and the request logger are applied to all routes. `listen_shutdown` handles graceful shutdown on Ctrl+C or SIGTERM.
 
 There are two forwarding strategies:
 - **auth** (`gateway_auth.rs`) uses Salvo's built-in `Proxy::use_reqwest_client`.

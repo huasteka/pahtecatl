@@ -8,7 +8,7 @@ jobs:
   build-and-test:
     docker:
       # Keep in step with the Rust version of the Dockerfile
-      - image: cimg/rust:1.80
+      - image: cimg/rust:1.100
     steps:
       - checkout
       - restore_cache:

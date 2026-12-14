@@ -7,7 +7,7 @@ Pahtecatl is a simple open source Gateway API to coordinate microservices access
 
 ## Setup
 
-- [Rust](https://www.rust-lang.org/learn/get-started) (~ 1.80)
+- [Rust](https://www.rust-lang.org/learn/get-started) (1.95 or newer)
 
 ## Installation
 
