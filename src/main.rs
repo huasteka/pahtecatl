@@ -42,7 +42,7 @@ async fn main() {
     let client = Arc::new(Client::new());
     for (service_type, service) in gateway_config.proxies {
         let client = client.clone();
-        let client_path = format!("{}/<**rest_path>", service_type);
+        let client_path = format!("{}/{{**rest_path}}", service_type);
         let gateway_type = create_gateway(service_type.clone(), service, client).unwrap();
 
         let route = match gateway_type {

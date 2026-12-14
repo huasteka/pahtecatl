@@ -2,18 +2,16 @@
 edition = "2021"
 name = "pahtecatl"
 version = "0.0.1"
-rust-version = "1.80"
+rust-version = "1.95"
 repository = "https://github.com/huasteka/pahtecatl"
 authors = ["Murilo Costa <murilonunesjose@gmail.com>"]
 license = "GPL-3.0-only"
 
 [dependencies]
-config = { version = "0.14.0" }
-dotenv = { version = "0.15.0" }
-reqwest = { version = "0.12.5", features = ["json"] }
-salvo = { version = "0.68.5", features= ["cors", "logging", "proxy"] }
-serde = { version = "1" }
-serde_derive = { version = "1" }
-tokio = { version = "1", features = ["macros", "signal"] }
-tracing = { version = "0.1" }
-tracing-subscriber = { version = "0.3" }
+config = { version = "0.15.27" }
+reqwest = { version = "0.13.5" }
+salvo = { version = "1.3.0", features = ["cors", "logging", "proxy"] }
+serde = { version = "1.0.230", features = ["derive"] }
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal"] }
+tracing = { version = "0.1.44" }
+tracing-subscriber = { version = "0.3.23" }

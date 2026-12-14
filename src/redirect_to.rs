@@ -10,7 +10,7 @@ pub async fn redirect_to(
     req: &mut Request,
     res: &mut Response,
 ) {
-    let request_path = req.param::<String>("**rest_path").unwrap();
+    let request_path = req.param::<String>("rest_path").unwrap();
     let request_url = format!(
         "{}:{}/{}",
         service.target_service, service.target_port, request_path,

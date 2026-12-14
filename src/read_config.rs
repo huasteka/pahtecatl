@@ -1,5 +1,5 @@
 use config::{Config, ConfigError, Environment, File};
-use serde_derive::Deserialize;
+use serde::Deserialize;
 use std::{collections::HashMap, env};
 
 #[derive(Clone, Debug, Default, Deserialize)]
