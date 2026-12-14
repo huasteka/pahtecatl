@@ -26,3 +26,27 @@ impl GatewayConfig {
         cfg.try_deserialize()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Reads the files in ./config, assuming APP_ENV is unset (so `development`)
+    #[test]
+    fn loads_every_proxy_of_the_development_environment() {
+        let config = GatewayConfig::new().expect("the configuration should load");
+
+        let expected = [
+            ("auth", "http://app-auth", 1337),
+            ("finance", "http://app-finance", 9703),
+            ("sales", "http://app-sales", 9704),
+            ("storage", "http://app-storage", 3000),
+        ];
+        assert_eq!(config.proxies.len(), expected.len());
+        for (name, target_service, target_port) in expected {
+            let proxy = &config.proxies[name];
+            assert_eq!(proxy.target_service, target_service, "{name}");
+            assert_eq!(proxy.target_port, target_port, "{name}");
+        }
+    }
+}

@@ -28,3 +28,35 @@ pub fn create_gateway(
         _ => Err(From::from("Could not find a proper gateway")),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn gateway_for(name: &str) -> Result<GatewayType, Box<dyn Error>> {
+        create_gateway(
+            name.to_string(),
+            GatewayService::default(),
+            Arc::new(Client::new()),
+        )
+    }
+
+    #[test]
+    fn creates_the_gateway_matching_the_proxy_name() {
+        assert!(matches!(gateway_for("auth"), Ok(GatewayType::Auth(_))));
+        assert!(matches!(
+            gateway_for("finance"),
+            Ok(GatewayType::Finance(_))
+        ));
+        assert!(matches!(gateway_for("sales"), Ok(GatewayType::Sales(_))));
+        assert!(matches!(
+            gateway_for("storage"),
+            Ok(GatewayType::Storage(_))
+        ));
+    }
+
+    #[test]
+    fn rejects_an_unknown_proxy_name() {
+        assert!(gateway_for("billing").is_err());
+    }
+}

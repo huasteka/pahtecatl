@@ -11,7 +11,7 @@ Pahtecatl is an API gateway written in Rust (edition 2021, Rust ~1.80) on the Sa
 ```sh
 cargo build              # build
 cargo run                # run (must be started from the repo root: config is loaded from ./config)
-cargo test               # run all tests (none exist yet)
+cargo test               # run all tests (unit tests at the bottom of each source file)
 cargo test <name>        # run tests whose name matches <name>
 cargo clippy             # lint
 cargo fmt                # format
