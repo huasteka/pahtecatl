@@ -26,9 +26,20 @@ __Cargo__ is the dependency manager that is installed together with __Rust__.
 To configure the API service proxy modify `config/default.toml` file:
 
 ```toml
+[server]
+listen = "0.0.0.0:9705" # optional
+
 [proxies.{serviceName}]
-target_service = {serviceURL}
+target_service = "{scheme://host}"
 target_port = {servicePort}
+```
+
+`config/{APP_ENV}.toml` is layered on top when `APP_ENV` is set (the Docker image sets `development`).
+Environment variables override both, with `__` between the levels:
+
+```sh
+APP__PROXIES__AUTH__TARGET_PORT=1337
+APP__SERVER__LISTEN=127.0.0.1:8000
 ```
 
 ## Tests

@@ -18,6 +18,8 @@ RUN strip ./target/release/pahtecatl
 FROM gcr.io/distroless/cc-debian12 AS runner
 
 ENV APP_HOME=/home/pahtecatl/app
+# The image is meant for the Compose stack; override to use other config files
+ENV APP_ENV=development
 
 WORKDIR ${APP_HOME}
 

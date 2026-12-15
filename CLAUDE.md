@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Pahtecatl is an API gateway written in Rust (edition 2021, Rust 1.95+) on the Salvo web framework. It listens on `0.0.0.0:9705` and forwards requests to backend microservices (auth, finance, sales, storage) defined in TOML config.
+Pahtecatl is an API gateway written in Rust (edition 2021, Rust 1.95+) on the Salvo web framework. It listens on `0.0.0.0:9705` by default and forwards requests to backend microservices (auth, finance, sales, storage) defined in TOML config.
 
 ## Commands
 
@@ -32,13 +32,13 @@ To add a new backend service you have to touch several places, because routing i
 3. Add a `GatewayType` variant and a match arm in `create_gateway.rs`.
 4. Add the matching arm in the route `match` in `main.rs`.
 
-Any proxy name in config that is not matched in `create_gateway` makes the app panic at startup (`.unwrap()`).
+A proxy name in config that is not matched in `create_gateway` stops startup.
 
 ## Configuration
 
 `read_config.rs` layers its sources in this order:
 1. `config/default.toml`: local hosts (`127.0.0.1`, ports 9701–9704).
-2. `config/{APP_ENV}.toml` (optional). **`APP_ENV` defaults to `development`**, so `config/development.toml` (Docker-style hostnames such as `http://app-auth`) overrides the defaults unless `APP_ENV` is set to something else. This also applies to the Docker image, which does not set `APP_ENV`.
-3. Environment variables with prefix `proxies` and separator `_`. Field names contain underscores (`target_service`, `target_port`), so they clash with the separator. Check that an env override actually reaches its field before relying on it.
+2. `config/{APP_ENV}.toml`, only when `APP_ENV` is set. `config/development.toml` holds the Docker Compose hostnames; the Docker image and Compose set `APP_ENV=development`.
+3. Environment variables with prefix `APP` and separator `__`, e.g. `APP__PROXIES__AUTH__TARGET_PORT`.
 
-Each proxy entry has `target_service` (a URL with scheme, no port) and `target_port` (an integer). They are joined as `{target_service}:{target_port}`.
+Each proxy entry has `target_service` (`http(s)://host`, no port or path) and `target_port`. `[server] listen` sets the listen address (default `0.0.0.0:9705`). Invalid configuration stops startup with a message naming the proxy.

@@ -14,14 +14,14 @@ use salvo::cors::{AllowOrigin, CallNext, Cors, CorsHandler};
 use salvo::http::Method;
 use salvo::logging::Logger;
 use salvo::prelude::*;
-use std::sync::Arc;
+use std::{process::ExitCode, sync::Arc};
 
 use create_gateway::create_gateway;
 use create_gateway::GatewayType::{Auth, Finance, Sales, Storage};
 use read_config::GatewayConfig;
 
 #[tokio::main]
-async fn main() {
+async fn main() -> ExitCode {
     tracing_subscriber::fmt().init();
 
     let cors = Cors::new()
@@ -39,13 +39,25 @@ async fn main() {
     let cors = CorsHandler::new(cors, CallNext::After);
 
     let mut router = Router::new();
-    let gateway_config = GatewayConfig::new().unwrap();
+    let gateway_config = match GatewayConfig::new() {
+        Ok(config) => config,
+        Err(err) => {
+            tracing::error!("Invalid configuration: {err}");
+            return ExitCode::FAILURE;
+        }
+    };
 
     let client = Arc::new(Client::new());
     for (service_type, service) in gateway_config.proxies {
         let client = client.clone();
         let client_path = format!("{}/{{**rest_path}}", service_type);
-        let gateway_type = create_gateway(service_type.clone(), service, client).unwrap();
+        let gateway_type = match create_gateway(service_type.clone(), service, client) {
+            Ok(gateway_type) => gateway_type,
+            Err(err) => {
+                tracing::error!("proxies.{service_type}: {err}");
+                return ExitCode::FAILURE;
+            }
+        };
 
         let route = match gateway_type {
             Auth(proxy) => Router::with_path(client_path).goal(proxy),
@@ -58,10 +70,18 @@ async fn main() {
     }
 
     let service = Service::new(router).hoop(cors).hoop(Logger::new());
-    let listener = TcpListener::new("0.0.0.0:9705").bind().await;
+    let listen = gateway_config.server.listen;
+    let listener = match TcpListener::new(listen.clone()).try_bind().await {
+        Ok(listener) => listener,
+        Err(err) => {
+            tracing::error!("Could not listen on {listen}: {err}");
+            return ExitCode::FAILURE;
+        }
+    };
 
     let server = Server::new(listener);
     let server_handler = server.handle();
     tokio::spawn(listen_shutdown(server_handler));
     server.serve(service).await;
+    ExitCode::SUCCESS
 }
