@@ -2,7 +2,15 @@
 
 Written 2026-12-14, after the dependency upgrade on `develop`.
 
-Items are grouped by severity. **Nothing listed under High, Medium or Low has been fixed.**
+Items are grouped by severity. The text below describes the code as it was on that date.
+
+**Status on 2026-12-15:**
+- Fixed: High 1, 2, 3, 5 and 6; Medium 7 and 8 (hop-by-hop headers, by the library); Medium 10; the per-request auth
+  proxy; the identical gateway files; the missing request tests; `target_port` type; the fixed listen address.
+- Every backend now goes through salvo's `Proxy`, so the auth rows under "Behaviour that changed anyway" apply to all
+  of them. `Host` is the one the client sent, with its port, for all four.
+- Open: High 4 (timeouts), Medium 9 (`X-Forwarded-*`), Medium 11 (CORS), and the rest of Low and Tooling.
+
 "Confirmed" means the behaviour was reproduced against the running gateway with a local stub backend.
 "By reading" means it follows from the code and was not reproduced.
 

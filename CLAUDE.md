@@ -20,19 +20,11 @@ docker build -t pahtecatl .   # multi-stage build -> distroless image, copies ./
 
 ## Architecture
 
-Request flow: `main.rs` reads `GatewayConfig`, then for each `[proxies.<name>]` entry builds a route `/<name>/{**rest_path}` whose handler is chosen by `create_gateway`. The `<name>` prefix is stripped, so `/finance/foo/bar` goes to `{target_service}:{target_port}/foo/bar`. CORS (any origin; `authorization` and `content-type` headers) and the request logger are applied to all routes. `listen_shutdown` handles graceful shutdown on Ctrl+C or SIGTERM.
+Request flow: `main.rs` reads `GatewayConfig`, then for each `[proxies.<name>]` entry builds a route `/<name>/{**rest_path}`. The `<name>` prefix is stripped, so `/finance/foo/bar` goes to `{target_service}:{target_port}/foo/bar`. CORS (any origin; `authorization` and `content-type` headers) and the request logger are applied to all routes. `listen_shutdown` handles graceful shutdown on Ctrl+C or SIGTERM.
 
-There are two forwarding strategies:
-- **auth** (`gateway_auth.rs`) uses Salvo's built-in `Proxy::use_reqwest_client`.
-- **finance / sales / storage** (`gateway_*.rs`) are thin `Handler` impls that call the shared `redirect_to.rs`. It rebuilds the request with a shared `Arc<reqwest::Client>`, copying method, headers and body, then copies status, headers and body back. Upstream connection errors become `502 Bad Gateway`.
+Every backend is forwarded by salvo's `Proxy` (`build_router` in `main.rs`): bodies are streamed, the client's `Host` is kept, redirects are passed back, and an unreachable backend is `502`. No timeouts are set.
 
-To add a new backend service you have to touch several places, because routing is not generic:
-1. Add `[proxies.<name>]` to `config/default.toml` (and to `development.toml` if needed).
-2. Create `src/gateway_<name>.rs` that implements `ApiGatewayService` (`gateway_t.rs`) and `salvo::Handler`, and declare it as a `mod` in `main.rs`.
-3. Add a `GatewayType` variant and a match arm in `create_gateway.rs`.
-4. Add the matching arm in the route `match` in `main.rs`.
-
-A proxy name in config that is not matched in `create_gateway` stops startup.
+To add a backend, add `[proxies.<name>]` to `config/default.toml` and `config/development.toml`. No code changes. Names may use letters, digits, `-` and `_`.
 
 ## Configuration
 
